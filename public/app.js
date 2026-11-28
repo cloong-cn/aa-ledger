@@ -568,7 +568,7 @@ function adminStatsHtml(d) {
     <div class="tile"><div class="l">一起玩过的人</div><div class="v num">${d.people.length}<small> 人</small></div></div></div>`;
   // 每月
   const months = Array.from({ length: 12 }, (_, i) => d.months.find((m) => m.m === i + 1) || { m: i + 1, cents: 0, trips: 0 });
-  html += `<div class="card"><h2>每月花费<span class="sp"></span><small>按出发月份</small></h2>${vbars(months.map((m) => ({ label: `${m.m}月`, short: String(m.m), tiny: String(m.m), v: m.cents, tip: `${m.m}月 · ${m.trips} 次 · ${money(m.cents)}` })))}</div>`;
+  html += `<div class="card"><h2>每月花费<span class="sp"></span><small>按出发月份</small></h2>${vbars(months.map((m) => ({ label: `${m.m}月`, short: String(m.m), v: m.cents, tip: `${m.m}月 · ${m.trips} 次 · ${money(m.cents)}` })))}</div>`;
   // 类别
   html += `<div class="card"><h2>花在哪了</h2>${catBars(d.categories.map((c) => ({ key: c.category, cents: c.cents })), total)}</div>`;
   // 每人
@@ -1561,19 +1561,36 @@ function drawPoster() {
 // ---------- 统计 ----------
 // 柱子上的短金额：¥2760、1.2万
 const shortMoney = (c) => { const y = c / 100; return y >= 10000 ? `${(y / 10000).toFixed(y >= 100000 ? 0 : 1)}万` : `${BASE === 'CNY' ? '¥' : ''}${Math.round(y)}`; };
-// 竖柱图。items：[{ label 完整标签, short 短标签, tiny 最短标签, v 金额, tip 点开看的说明 }]
-// 按屏幕宽度自动选：放得下写完整标签，放不下写短的，再放不下隔几个标一个；金额也是放得下才直接标在柱子上
+// 竖柱图（带 Y 轴）。items：[{ label 完整标签, short 短标签, v 金额(分), tip 点开看的说明 }]
+// 左边固定 Y 轴 + 横向参考线；柱子太多放不下时，柱子区域可以左右滑动（每根柱子至少 MINW 宽，日期都能标全）
 const textW = (t) => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11 : 6.6), 0) + 4;   // 11px 字体下大概多宽
+// Y 轴刻度：取 1/2/2.5/5×10ⁿ 这种好读的步长，3~4 格
+function niceTicks(maxCents) {
+  const maxY = Math.max(1, maxCents / 100), raw = maxY / 3, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= raw);
+  const n = Math.max(1, Math.ceil(maxY / step - 1e-9));
+  return Array.from({ length: n + 1 }, (_, i) => Math.round(i * step * 100));
+}
+const axisMoney = (c) => { const y = c / 100; return y >= 10000 ? `${+(y / 10000).toFixed(1)}万` : y >= 1000 && y % 1000 === 0 ? `${y / 1000}千` : `${+y.toFixed(1)}`; };
 function vbars(items, note = '') {
-  const max = Math.max(1, ...items.map((i) => i.v));
-  const per = (Math.min(innerWidth, 560) - 32 - 40) / items.length;   // 每根柱子分到的宽度（减去页面和卡片的边距）
-  const pick = (k) => Math.max(...items.map((i) => textW(i[k] ?? i.label)));
-  const key = pick('label') <= per ? 'label' : pick('short') <= per ? 'short' : 'tiny';
-  const step = Math.max(1, Math.ceil(pick(key) / per));   // 还是放不下：每隔 step 个标一个
-  const vals = Math.max(...items.map((i) => textW(shortMoney(i.v)))) <= per + 2;
-  return `<div class="vbars${vals ? ' vals' : ''}">${items.map((i) => `<div class="col" title="${esc(i.tip)}" tabindex="0">${vals && i.v ? `<span class="val num">${shortMoney(i.v)}</span>` : `<span class="tip num">${money(i.v)}</span>`}<div class="b" style="height:${i.v ? Math.max(2, (i.v / max) * 100) : 0}%"></div></div>`).join('')}</div>
-    <div class="vlabels">${items.map((i, n) => `<span>${n % step === 0 || n === items.length - 1 && (n % step) * 2 >= step ? esc(i[key] ?? i.label) : ''}</span>`).join('')}</div>
-    ${key !== 'label' && note ? `<p class="faint tiny vnote">${note}${vals ? '' : ' · 点柱子看金额'}</p>` : !vals ? '<p class="faint tiny vnote">点柱子看金额</p>' : ''}`;
+  const ticks = niceTicks(Math.max(...items.map((i) => i.v))), top = ticks[ticks.length - 1];
+  const avail = Math.min(innerWidth, 560) - 32 - 40 - 34;   // 页面边距、卡片内边距、Y 轴
+  // 每根柱子至少要放得下日期；反正都要滑动了，就再放宽一点让金额也能直接标在柱子上
+  const valW = Math.max(...items.map((i) => (i.v ? textW(shortMoney(i.v)) : 0)));
+  const MINW = 34;
+  const scroll = avail / items.length < MINW;
+  const per = scroll ? Math.max(MINW, valW + 2) : avail / items.length;
+  const key = items.every((i) => textW(i.label) <= per) ? 'label' : 'short';
+  const vals = items.every((i) => !i.v || textW(shortMoney(i.v)) <= per + 2);
+  const pct = (c) => (c / top) * 100;
+  return `<div class="vchart">
+    <div class="yaxis">${ticks.map((t) => `<span style="bottom:${pct(t)}%">${axisMoney(t)}</span>`).join('')}</div>
+    <div class="vscroll${scroll ? ' scroll' : ''}"><div class="vinner"${scroll ? ` style="width:${Math.ceil(per * items.length)}px"` : ''}>
+      <div class="vplot">${ticks.map((t) => `<i class="grid" style="bottom:${pct(t)}%"></i>`).join('')}
+        <div class="vbars">${items.map((i) => `<div class="col" title="${esc(i.tip)}" tabindex="0">${vals && i.v ? `<span class="val num">${shortMoney(i.v)}</span>` : `<span class="tip num">${money(i.v)}</span>`}<div class="b" style="height:${i.v ? Math.max(1, pct(i.v)) : 0}%"></div></div>`).join('')}</div></div>
+      <div class="vlabels">${items.map((i) => `<span>${esc(i[key] ?? i.label)}</span>`).join('')}</div>
+    </div></div></div>
+    ${note || scroll || !vals ? `<p class="faint tiny vnote">${[key !== 'label' && note, scroll && '左右滑动看全部', !vals && '点柱子看金额'].filter(Boolean).join(' · ')}</p>` : ''}`;
 }
 function catBars(list, total) {
   if (!list.length) return '<p class="muted small">没有数据</p>';
@@ -1586,6 +1603,11 @@ function catBars(list, total) {
   }).join('');
 }
 function bindBars(root) {
+  // 能左右滑的图：哪一侧还有内容，哪一侧就渐隐提示
+  root.querySelectorAll('.vscroll.scroll').forEach((sc) => {
+    const upd = () => { sc.classList.toggle('more-l', sc.scrollLeft > 2); sc.classList.toggle('more-r', sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 2); };
+    sc.addEventListener('scroll', upd, { passive: true }); upd();
+  });
   // 触屏上点一下柱子显示数值
   root.querySelectorAll('.vbars .col').forEach((col) => col.onclick = () => {
     const on = col.classList.contains('on');
@@ -1633,7 +1655,7 @@ function renderStats(body) {
     for (let i = 0; i < span; i++) {
       const day = addDays(first, i);
       const v = d.expenses.filter((e) => e.day === day).reduce((a, e) => a + e.cents, 0);
-      items.push({ label: md(day), short: `${Number(day.slice(8))}日`, tiny: String(Number(day.slice(8))), v, tip: `${md(day)} ${wk(day)}：${money(v)}` });
+      items.push({ label: md(day), short: `${Number(day.slice(8))}日`, v, tip: `${md(day)} ${wk(day)}：${money(v)}` });
     }
     html += `<div class="card"><h2>每天花了多少</h2>${vbars(items, `${md(first)} – ${md(last)}`)}</div>`;
   }

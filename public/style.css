@@ -288,14 +288,9 @@ textarea.input { resize: vertical; min-height: 64px; }
 .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); margin: -4px 0 12px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--bar); }
 .legend i.b2 { background: var(--bar-2); }
-.vbars { display: flex; align-items: flex-end; gap: 4px; height: 140px; padding-top: 18px; border-bottom: 1px solid var(--line); }
-.vbars .col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; cursor: default; }
-.vbars .col .b { width: 100%; max-width: 28px; background: var(--bar); border-radius: 4px 4px 0 0; min-height: 2px; }
 .vbars .col:hover .b, .vbars .col.on .b { filter: brightness(1.15); }
-.vbars .col .tip { position: absolute; bottom: calc(100% - 16px); font-size: 11px; color: var(--muted); white-space: nowrap; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.vbars .col .tip { position: absolute; bottom: calc(100% + 2px); font-size: 11px; color: var(--muted); white-space: nowrap; opacity: 0; transition: opacity .12s; pointer-events: none; }
 .vbars .col:hover .tip, .vbars .col.on .tip { opacity: 1; color: var(--text); font-weight: 600; }
-.vlabels { display: flex; gap: 4px; margin-top: 4px; }
-.vlabels span { flex: 1; min-width: 0; display: flex; justify-content: center; font-size: 11px; color: var(--muted); white-space: nowrap; }  /* 标签比格子宽时居中溢出到两边的空格子（隔几个才标一个） */
 .net-bar { position: relative; height: 8px; background: var(--soft); border-radius: 4px; margin-top: 4px; }
 .net-bar .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
 .net-bar .f { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
@@ -466,7 +461,6 @@ details[open] > summary::before { content: "▾ "; }
 @media (prefers-reduced-motion: reduce) { .sk, #loadbar::before { animation: none; } }
 
 /* 柱子上直接标金额 */
-.vbars.vals { padding-top: 22px; }
 .vbars .col .val { font-size: 10.5px; color: var(--muted); white-space: nowrap; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
 /* 详情里「我」那一行 */
 .kv.me-row { background: var(--accent-soft); margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 10px; }
@@ -480,3 +474,21 @@ details[open] > summary::before { content: "▾ "; }
 .more-set[open] summary > span:first-child::after { transform: rotate(90deg); }
 
 .vnote { margin: 6px 0 0; text-align: center; }
+
+/* 竖柱图：左边 Y 轴固定，右边柱子区域放不下时左右滑动 */
+.vchart { display: flex; gap: 6px; }
+.yaxis { position: relative; flex: none; width: 34px; height: 150px; margin-top: 22px; }
+.yaxis span { position: absolute; right: 0; transform: translateY(50%); font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vscroll { flex: 1; min-width: 0; }
+.vscroll.scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.vscroll.more-r { -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
+.vscroll.more-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%); mask-image: linear-gradient(90deg, transparent, #000 10%); }
+.vscroll.more-l.more-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.vplot { position: relative; height: 150px; margin-top: 22px; }
+.vplot .grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--line); }
+.vplot .grid:first-child { border-top: 1px solid var(--line); }
+.vbars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 4px; }
+.vbars .col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; cursor: default; }
+.vbars .col .b { flex: none; width: 100%; max-width: 26px; background: var(--bar); border-radius: 4px 4px 0 0; }  /* flex:none：上面有金额标签时柱子高度也不被压缩 */
+.vlabels { display: flex; gap: 4px; margin-top: 4px; padding-bottom: 4px; }
+.vlabels span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; }
