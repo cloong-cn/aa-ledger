@@ -795,8 +795,7 @@ function renderTrip() {
   } else {
     mine = `<div><span class="label">笔数</span><b class="num">${d.expenses.length}</b></div><div><span class="label">待转账</span><b class="num">${d.transfers.length} 笔</b></div>`;
   }
-  if (S.tab === 'stats') S.tab = 'settle';   // 统计已经并进结算页
-  const tabs = [['bills', '🧾', '账单'], ['settle', '💸', '结算'], ['people', '👥', '成员']];
+  const tabs = [['bills', '🧾', '账单'], ['settle', '💸', '结算'], ['stats', '📊', '统计'], ['people', '👥', '成员']];
   $app.innerHTML = `<div class="wrap">
     <div class="top">
       <a class="icon-btn" href="/" data-link aria-label="返回首页">‹</a>
@@ -1365,16 +1364,7 @@ function renderSettle(body) {
       <span class="num">${money(p.cents)}${editable() && canOwn(p.createdBy) ? ` <button class="btn ghost small" data-undo="${p.id}">撤销</button>` : ''}</span></div>`).join('')}</div>`;
   }
   html += `<div class="btns" style="margin-top:4px"><button class="btn" id="poster">🖼️ 生成结算长图</button>${editable() && d.transfers.length ? '<button class="btn" id="lock">🔒 锁定账单</button>' : ''}</div>`;
-  // 统计（原来的「统计」标签）：折叠在结算页最下面，想看再展开
-  html += `<button class="stats-toggle ${S.statsOpen ? 'on' : ''}" id="st-toggle" aria-expanded="${!!S.statsOpen}"><span class="m"><b>📊 看看钱花在哪了</b><span class="sub">分类、每天花费、最大几笔</span></span><span class="chev">›</span></button><div id="st-body"></div>`;
   body.innerHTML = html;
-  const stb = body.querySelector('#st-body');
-  if (S.statsOpen) renderStats(stb, true);
-  body.querySelector('#st-toggle').onclick = () => {
-    S.statsOpen = !S.statsOpen;
-    const t = body.querySelector('#st-toggle'); t.classList.toggle('on', S.statsOpen); t.setAttribute('aria-expanded', S.statsOpen);
-    if (S.statsOpen) { renderStats(stb, true); requestAnimationFrame(() => t.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' })); } else stb.innerHTML = '';
-  };
   body.querySelectorAll('[data-code]').forEach((b) => b.onclick = () => showCodes(Number(b.dataset.code)));
   body.querySelectorAll('[data-paid]').forEach((b) => b.onclick = () => paidSheet(d.transfers[Number(b.dataset.paid)]));
   body.querySelectorAll('[data-undo]').forEach((b) => b.onclick = async () => {
@@ -1596,8 +1586,7 @@ function bindBars(root) {
   });
 }
 
-// embedded：放在结算页里时，不再重复「每个人」（结算页已经有每人明细）
-function renderStats(body, embedded = false) {
+function renderStats(body) {
   const d = T();
   if (!d.expenses.length) { body.innerHTML = `<div class="empty"><div class="e">📊</div>记了账之后这里会有统计</div>`; return; }
   const total = d.expenses.reduce((a, e) => a + e.cents, 0);
@@ -1613,7 +1602,7 @@ function renderStats(body, embedded = false) {
   // 每人：垫付 vs 应摊
   const rows = d.balances.filter((b) => member(b.memberId)).sort((a, b) => b.share - a.share);
   const maxP = Math.max(1, ...rows.map((b) => Math.max(b.paid, b.share)));
-  if (!embedded) html += `<div class="card"><h2>每个人</h2><div class="legend"><span><i></i>垫付</span><span><i class="b2"></i>应摊（自己花的）</span></div>
+  html += `<div class="card"><h2>每个人</h2><div class="legend"><span><i></i>垫付</span><span><i class="b2"></i>应摊（自己花的）</span></div>
     ${rows.map((b) => `<div class="hbar" title="${esc(nameOf(b.memberId))}：垫付 ${money(b.paid)}，应摊 ${money(b.share)}，占总花费 ${Math.round((b.share / total) * 100)}%">
       <div class="lab"><span>${esc(nameOf(b.memberId))}${b.memberId === S.me ? ' <span class="tag ink">我</span>' : ''}</span><span class="num">垫付 ${money(b.paid)} · 应摊 ${money(b.share)}</span></div>
       <div class="track"><div class="fill" style="width:${(b.paid / maxP) * 100}%"></div></div>
