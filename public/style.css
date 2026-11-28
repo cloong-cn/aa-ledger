@@ -295,7 +295,7 @@ textarea.input { resize: vertical; min-height: 64px; }
 .vbars .col .tip { position: absolute; bottom: calc(100% - 16px); font-size: 11px; color: var(--muted); white-space: nowrap; opacity: 0; transition: opacity .12s; pointer-events: none; }
 .vbars .col:hover .tip, .vbars .col.on .tip { opacity: 1; color: var(--text); font-weight: 600; }
 .vlabels { display: flex; gap: 4px; margin-top: 4px; }
-.vlabels span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--muted); overflow: hidden; white-space: nowrap; }
+.vlabels span { flex: 1; min-width: 0; display: flex; justify-content: center; font-size: 11px; color: var(--muted); white-space: nowrap; }  /* 标签比格子宽时居中溢出到两边的空格子（隔几个才标一个） */
 .net-bar { position: relative; height: 8px; background: var(--soft); border-radius: 4px; margin-top: 4px; }
 .net-bar .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
 .net-bar .f { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
@@ -478,3 +478,5 @@ details[open] > summary::before { content: "▾ "; }
 .more-set > summary::before, .more-set[open] > summary::before { content: none; display: none; }
 .more-set summary > span:first-child::after { content: ' ›'; display: inline-block; transition: transform .2s; }
 .more-set[open] summary > span:first-child::after { transform: rotate(90deg); }
+
+.vnote { margin: 6px 0 0; text-align: center; }
