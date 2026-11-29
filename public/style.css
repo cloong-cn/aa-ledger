@@ -18,9 +18,9 @@
   --faint: #a3a29c;
   --ink: #18181b;
   --on-ink: #ffffff;
-  --accent: #ec5b24;        /* 唯一强调色：暖橙。用在图表主色、选中状态、记一笔、链接 */
-  --accent-soft: #fdeee7;
-  --bar: var(--accent);     /* 图表主色：强调色 */
+  --accent: #2a78d6;
+  --accent-soft: #e9f1fb;
+  --bar: var(--ink);        /* 图表主色：墨黑 */
   --bar-2: #c9c8c2;          /* 图表次色：浅灰 */
   --danger: #cf3f36;
   --danger-soft: #fcebe9;
@@ -49,9 +49,9 @@
     --faint: #6f6e69;
     --ink: #f0efec;
     --on-ink: #141413;
-    --accent: #f26b33;
-    --accent-soft: #3a2118;
-    --bar: var(--accent);
+    --accent: #3987e5;
+    --accent-soft: #172638;
+    --bar: var(--ink);
     --bar-2: #4d4c48;
     --danger: #f07167;
     --danger-soft: #3a1d1a;
@@ -177,7 +177,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tabbar .in { max-width: 560px; margin: 0 auto; display: flex; }
 .tabbar button { flex: 1; border: 0; background: none; padding: 6px 0; font-size: 11px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tabbar button .i { line-height: 0; }
-.tabbar button.on { color: var(--accent); font-weight: 600; }
+.tabbar button.on { color: var(--text); font-weight: 600; }
 
 /* ========== 分段 / 选项片 ========== */
 .seg { display: flex; background: var(--soft); border-radius: 12px; padding: 3px; margin-bottom: 12px; }
@@ -185,7 +185,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .seg button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: var(--fs-md); display: inline-flex; align-items: center; gap: 4px; }
-.chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chip.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .chip .x { opacity: .6; }
 
 /* ========== 表单 ========== */
@@ -259,7 +259,7 @@ textarea.input { resize: vertical; min-height: 64px; }
 .xfer .who { flex: 1; min-width: 0; }
 .xfer .who b { font-weight: 600; }
 .xfer .arrow { color: var(--faint); margin: 0 4px; }
-.xfer .amt { font-weight: 700; font-size: var(--fs-lg); color: var(--accent); }
+.xfer .amt { font-weight: 700; font-size: var(--fs-lg); }
 .xfer .acts { display: flex; gap: 6px; flex: none; }
 .bal-table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
 .bal-table th { font-weight: 400; color: var(--muted); font-size: var(--fs-xs); text-align: right; padding: 0 0 6px; }
@@ -289,7 +289,7 @@ textarea.input { resize: vertical; min-height: 64px; }
 .cat-groups button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: var(--r-sm); padding: 8px 0 6px; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 3px; font: inherit; font-size: var(--fs-sm); }
 .cat-groups button .i { font-size: 20px; line-height: 1; }
-.cat-groups button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.cat-groups button.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .cat-subs { margin-top: 8px; }
 .cat-subs .chip.on { background: var(--soft); color: var(--text); border-color: var(--ink); }
 .legend { display: flex; gap: 14px; font-size: var(--fs-sm); color: var(--muted); margin: -4px 0 12px; }
@@ -419,7 +419,7 @@ details[open] > summary::before { content: "▾ "; }
 .hero.mini b { color: var(--hero-fg); font-size: var(--fs-lg); font-weight: 650; margin-left: 2px; }
 /* 底栏中间的「＋ 记一笔」 */
 .tabbar .tab-add { color: var(--text); font-weight: 600; }
-.tabbar .tab-add span { display: grid; place-items: center; width: 44px; height: 30px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 20px; line-height: 1; margin-bottom: 1px; }
+.tabbar .tab-add span { display: grid; place-items: center; width: 44px; height: 30px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: 20px; line-height: 1; margin-bottom: 1px; }
 .tiles.tiles-3 { grid-template-columns: repeat(3, 1fr); }
 .tiles-3 .tile { padding: 12px 14px; }
 .tiles-3 .tile .v { font-size: var(--fs-xl); }
