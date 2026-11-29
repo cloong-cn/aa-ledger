@@ -7,12 +7,12 @@ const { computeShares, splitExpense, exactShares, unitOf, roundTo } = window.AAS
 // 数据库里还是存原来的小类 key（旧账不动），显示时一律显示成所属大类。选大类时存这个大类的第一个小类。
 // 新增类别时同时改 server.js 的 CATEGORIES
 const GROUPS = [
-  { key: 'eat', name: '吃喝', emoji: '🍜', icon: ic('utensils') },
-  { key: 'stay', name: '住宿', emoji: '🏨', icon: ic('bed-double') },
-  { key: 'move', name: '交通', emoji: '🚗', icon: ic('car') },
-  { key: 'play', name: '玩乐', emoji: '🎫', icon: ic('ticket') },
-  { key: 'buy', name: '购物', emoji: '🛍️', icon: ic('shopping-bag') },
-  { key: 'misc', name: '其他', emoji: '📦', icon: ic('package') },
+  { key: 'eat', name: '吃喝', icon: '🍜' },
+  { key: 'stay', name: '住宿', icon: '🏨' },
+  { key: 'move', name: '交通', icon: '🚗' },
+  { key: 'play', name: '玩乐', icon: '🎫' },
+  { key: 'buy', name: '购物', icon: '🛍️' },
+  { key: 'misc', name: '其他', icon: '📦' },
 ];
 const CATS = [
   { key: 'food', name: '餐饮', icon: '🍜', g: 'eat' },
@@ -32,7 +32,7 @@ const CATS = [
   { key: 'other', name: '其他', icon: '📦', g: 'misc' },
 ];
 const GROUP = Object.fromEntries(GROUPS.map((g) => [g.key, g]));
-for (const c of CATS) Object.assign(c, { sub: c.name, name: GROUP[c.g].name, icon: GROUP[c.g].icon, emoji: GROUP[c.g].emoji });   // 小类显示成大类
+for (const c of CATS) Object.assign(c, { sub: c.name, name: GROUP[c.g].name, icon: GROUP[c.g].icon });   // 小类显示成大类
 const CAT = Object.fromEntries(CATS.map((c) => [c.key, c]));
 const groupOf = (key) => (CAT[key] || CAT.other).g;
 // [{key, cents}] → 按大类汇总：[{g, cents, subs:[{key, cents}]}]，金额从大到小
@@ -203,7 +203,7 @@ function foldAway(el) {
   return new Promise((r) => setTimeout(r, 220));
 }
 $back.addEventListener('click', closeSheet);
-const sheetHead = (title) => `<div class="sh-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="关闭">${ic('x')}</button></div>`;
+const sheetHead = (title) => `<div class="sh-head"><h3>${esc(title)}</h3><button class="icon-btn" data-close aria-label="关闭">✕</button></div>`;
 $sheet.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeSheet(); });
 
 function confirmSheet(title, text, okText = '确定', danger = false) {
@@ -232,7 +232,7 @@ function viewImage(items, index = 0, opts = {}) {
     ${many ? `<div class="count"></div><button class="nav prev" data-step="-1" aria-label="上一张">‹</button><button class="nav next" data-step="1" aria-label="下一张">›</button>` : ''}
     <div class="vbottom"><div class="caption"></div>
       ${many ? `<div class="strip">${V.items.map((x, i) => `<button class="sthumb" data-go="${i}" aria-label="第 ${i + 1} 张"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
-    <button class="icon-btn close" aria-label="关闭">${ic('x')}</button>`;
+    <button class="icon-btn close" aria-label="关闭">✕</button>`;
   if ($viewer.hidden) pushOverlay('viewer');
   $viewer.hidden = false;
   const track = $viewer.querySelector('.track');
@@ -256,8 +256,8 @@ function viewerSync() {
   zoomReset();
   const cap = $viewer.querySelector('.caption');
   const can = V.opts.saveNote && x.id && x.canEdit;
-  cap.innerHTML = x.note ? `<p class="ctext">${esc(x.note)}</p>${can ? '<button class="cedit" data-note="1">' + ic('pencil') + ' 改备注</button>' : ''}`
-    : can ? '<button class="cedit" data-note="1">' + ic('pencil') + ' 加备注</button>' : '';
+  cap.innerHTML = x.note ? `<p class="ctext">${esc(x.note)}</p>${can ? '<button class="cedit" data-note="1">✎ 改备注</button>' : ''}`
+    : can ? '<button class="cedit" data-note="1">✎ 加备注</button>' : '';
 }
 function viewerNoteEdit() {
   const x = V.items[V.i], cap = $viewer.querySelector('.caption');
@@ -452,7 +452,7 @@ async function route() {
   try {
     const meRes = await api('GET', '/api/me');
     S.admin = meRes.admin; S.today = meRes.today;
-  } catch (e) { $app.innerHTML = `<div class="wrap"><div class="empty"><div class="e">${ic('wifi-off')}</div>${esc(e.message)}</div></div>`; return; }
+  } catch (e) { $app.innerHTML = `<div class="wrap"><div class="empty"><div class="e">📡</div>${esc(e.message)}</div></div>`; return; }
   if (m) {
     if (S.key !== m[1]) {
       S.key = m[1]; S.trip = null;
@@ -496,7 +496,7 @@ function renderLogin() {
     <p class="muted" style="margin:0 0 18px">出去玩花的钱，记下来，自动算谁该给谁多少。<br>朋友直接打开群里分享的链接就行，不用登录。</p>
     ${recent.length ? `<div class="section-title" style="margin-top:0"><span>最近打开的游玩</span></div>
       ${recent.map((x) => `<a class="trip" href="/t/${esc(x.key)}" data-link><div class="r1"><b>${esc(x.name)}</b></div><div class="r2"><span>${esc(x.range)}</span><span>${fmtTime(x.at)} 打开过</span></div></a>`).join('')}` : ''}
-    <button class="btn block" id="inv-new" style="margin:6px 0 18px">${ic('ticket')} 有邀请码？自己新建一次游玩</button>
+    <button class="btn block" id="inv-new" style="margin:6px 0 18px">🎟️ 有邀请码？自己新建一次游玩</button>
     <details ${recent.length ? '' : 'open'}><summary class="muted small" style="cursor:pointer;margin-bottom:12px">管理员登录</summary>
     <form id="lf">
       <div class="field"><label for="lu">管理员账号</label><input class="input" id="lu" name="username" autocomplete="username" required></div>
@@ -540,7 +540,7 @@ async function renderAdmin() {
 }
 
 function tripListHtml(trips) {
-  if (!trips.length) return `<div class="empty"><div class="e">${ic('tent')}</div>还没有游玩记录<br><span class="small">点右上角「新建游玩」开始，然后把链接发到群里</span></div>`;
+  if (!trips.length) return `<div class="empty"><div class="e">🏕️</div>还没有游玩记录<br><span class="small">点右上角「新建游玩」开始，然后把链接发到群里</span></div>`;
   let html = '', lastMonth = '';
   for (const t of trips) {
     const mon = t.startDay.slice(0, 7);
@@ -550,7 +550,7 @@ function tripListHtml(trips) {
       : t.count ? '<span class="tag good">已结清</span>' : '<span class="tag">还没记账</span>';
     html += `<a class="trip" href="/t/${esc(t.key)}" data-tid="${t.id}" data-link>
       <div class="r1"><b>${esc(t.name)}</b><span class="amt num">${curMoney(t.base, t.total)}</span></div>
-      <div class="r2"><span>${range(t)} · ${t.members} 人 · ${t.count} 笔${t.inviteNote ? ` · ${ic('ticket')}${esc(t.inviteNote)}` : ''}</span>${status}</div></a>`;
+      <div class="r2"><span>${range(t)} · ${t.members} 人 · ${t.count} 笔${t.inviteNote ? ` · 🎟️${esc(t.inviteNote)}` : ''}</span>${status}</div></a>`;
   }
   return html;
 }
@@ -586,10 +586,10 @@ function adminStatsHtml(d) {
 function adminMenu() {
   openSheet(`${sheetHead('管理员')}
     <div class="list">
-      <button class="item" id="am-inv"><span class="cat">${ic('ticket')}</span><span class="main"><span class="t">邀请码</span><span class="s">发给朋友，他们就能自己新建游玩</span></span></button>
-      <button class="item" id="am-safe"><span class="cat">${ic('shield-check')}</span><span class="main"><span class="t">数据安全</span><span class="s">数据校验、备份情况、下载备份</span></span></button>
-      <button class="item" id="am-trash"><span class="cat">${ic('trash-2')}</span><span class="main"><span class="t">回收站</span><span class="s">删除的游玩保留 30 天，可以恢复</span></span></button>
-      <button class="item" id="am-pw"><span class="cat">${ic('key-round')}</span><span class="main"><span class="t">修改密码</span></span></button>
+      <button class="item" id="am-inv"><span class="cat">🎟️</span><span class="main"><span class="t">邀请码</span><span class="s">发给朋友，他们就能自己新建游玩</span></span></button>
+      <button class="item" id="am-safe"><span class="cat">🛡️</span><span class="main"><span class="t">数据安全</span><span class="s">数据校验、备份情况、下载备份</span></span></button>
+      <button class="item" id="am-trash"><span class="cat">🗑️</span><span class="main"><span class="t">回收站</span><span class="s">删除的游玩保留 30 天，可以恢复</span></span></button>
+      <button class="item" id="am-pw"><span class="cat">🔑</span><span class="main"><span class="t">修改密码</span></span></button>
       <button class="item" id="am-out"><span class="cat">↩︎</span><span class="main"><span class="t">退出登录</span><span class="s">${esc(S.admin.username)}</span></span></button>
     </div>`, (el) => {
     el.querySelector('#am-inv').onclick = invitesSheet;
@@ -620,17 +620,17 @@ async function loadHealth() {
   const backupOk = backup && backup.ageHours < 30;
   el.hidden = false;
   el.className = 'health' + (check.ok && backupOk ? '' : ' bad');
-  el.innerHTML = `${check.ok ? ic('circle-check') + ' 账目校验通过' : `${ic('triangle-alert')} 校验发现 ${check.problems.length} 个问题`} · ${backup ? `${backupOk ? '' : ic('triangle-alert') + ' '}最近备份 ${ago(backup.ageHours)}` : ic('triangle-alert') + ' 还没有备份'}<span class="faint"> ›</span>`;
+  el.innerHTML = `${check.ok ? '✅ 账目校验通过' : `⚠️ 校验发现 ${check.problems.length} 个问题`} · ${backup ? `${backupOk ? '' : '⚠️ '}最近备份 ${ago(backup.ageHours)}` : '⚠️ 还没有备份'}<span class="faint"> ›</span>`;
   el.onclick = () => healthSheet();
 }
 async function healthSheet() {
   try { HEALTH = await api('GET', '/api/admin/health'); } catch (e) { return toast(e.message, true); }
   const { check, backup } = HEALTH, c = check.counts;
   openSheet(`${sheetHead('数据安全')}
-    <div class="card"><b>${check.ok ? ic('circle-check') + ' 账目校验全部正确' : `${ic('triangle-alert')} 发现 ${check.problems.length} 个问题`}</b>
+    <div class="card"><b>${check.ok ? '✅ 账目校验全部正确' : `⚠️ 发现 ${check.problems.length} 个问题`}</b>
       <p class="muted small" style="margin:6px 0 0">把 ${c.trips} 次游玩、${c.expenses} 笔账、${c.payments} 笔转账按存下的份数和汇率重新算了一遍，逐分比对；并检查每次游玩收支平衡、${c.files} 个图片文件都在。</p>
       ${check.problems.length ? `<ul class="small neg" style="padding-left:18px">${check.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="small muted">请截图发给维护的人（处理方法见 docs/MAINTENANCE.md「数据校验报错」）。</p>` : ''}</div>
-    <div class="card"><b>${backup ? `${ic(backup.ageHours < 30 ? 'circle-check' : 'triangle-alert')} 最近备份：${fmtTime(backup.at)}（${ago(backup.ageHours)}）` : ic('triangle-alert') + ' 还没有备份'}</b>
+    <div class="card"><b>${backup ? `${backup.ageHours < 30 ? '✅' : '⚠️'} 最近备份：${fmtTime(backup.at)}（${ago(backup.ageHours)}）` : '⚠️ 还没有备份'}</b>
       <p class="muted small" style="margin:6px 0 0">服务器每天自动备份数据库（保留 60 天）、截图和代码。备份在同一台服务器上，建议隔一段时间下载一份存到自己电脑或网盘，万一服务器整个坏了也能恢复。</p>
       ${backup ? `<a class="btn block" style="margin-top:10px" href="/api/admin/backup/latest" download>下载最新数据库备份（${(backup.bytes / 1024).toFixed(0)} KB）</a>` : ''}</div>
     <div class="card"><b>其他保护</b><p class="muted small" style="margin:6px 0 0">删除的账目、截图、游玩都先进回收站，30 天内可以恢复；每次改动都写进操作记录；数据库会拒绝保存分摊加起来不等于总额的账。</p></div>`);
@@ -753,7 +753,7 @@ async function loadTrip(first = false) {
     rememberTrip(S.key, S.trip.trip);
   } catch (e) {
     if (e.status === 404) forgetTrip(S.key);
-    $app.innerHTML = `<div class="wrap"><div class="empty"><div class="e">${ic('link')}</div>${esc(e.message)}<br><br><a href="/" data-link>返回首页</a></div></div>`;
+    $app.innerHTML = `<div class="wrap"><div class="empty"><div class="e">🔗</div>${esc(e.message)}<br><br><a href="/" data-link>返回首页</a></div></div>`;
     return;
   }
   const saved = Number(store.get('aa:me:' + S.key));
@@ -795,7 +795,7 @@ function renderTrip() {
   } else {
     mine = `<div><span class="label">笔数</span><b class="num">${d.expenses.length}</b></div><div><span class="label">待转账</span><b class="num">${d.transfers.length} 笔</b></div>`;
   }
-  const tabs = [['bills', 'receipt', '账单'], ['settle', 'hand-coins', '结算'], ['stats', 'chart-column', '统计'], ['people', 'users', '成员']];
+  const tabs = [['bills', '🧾', '账单'], ['settle', '💸', '结算'], ['stats', '📊', '统计'], ['people', '👥', '成员']];
   $app.innerHTML = `<div class="wrap">
     <div class="top">
       <a class="icon-btn" href="/" data-link aria-label="返回首页">‹</a>
@@ -808,11 +808,11 @@ function renderTrip() {
       <div class="meta">${range(t)} · ${d.members.length} 人${t.base !== 'CNY' ? ` · ${BN()}结算${t.toCny ? `，约合人民币 ${curMoney('CNY', Math.round(total * t.toCny))}` : ''}` : ''}</div>
       <div class="row">${mine}</div>
     </div>` : `<div class="hero mini"><span>共 <b class="num">${money(total)}</b></span>${heroMine(me)}</div>`}
-    ${t.locked ? `<div class="banner lock">${ic('lock')}<span class="sp">账单已锁定${t.lockedAt ? '（' + fmtTime(t.lockedAt) + '）' : ''}，只能查看${S.admin ? '' : '。需要改的话请找管理员解锁'}</span></div>` : ''}
+    ${t.locked ? `<div class="banner lock">🔒<span class="sp">账单已锁定${t.lockedAt ? '（' + fmtTime(t.lockedAt) + '）' : ''}，只能查看${S.admin ? '' : '。需要改的话请找管理员解锁'}</span></div>` : ''}
     <div id="tab-body"></div>
   </div>
-  <nav class="tabbar"><div class="in">${tabs.map(([k, i, n], j) => (j === 2 && editable() ? '<button class="tab-add" id="fab" aria-label="记一笔"><span>' + ic('plus') + '</span>记一笔</button>' : '')
-    + `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}"><span class="i">${ic(i)}</span>${n}</button>`).join('')}</div></nav>`;
+  <nav class="tabbar"><div class="in">${tabs.map(([k, i, n], j) => (j === 2 && editable() ? '<button class="tab-add" id="fab" aria-label="记一笔"><span>＋</span>记一笔</button>' : '')
+    + `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}"><span class="i">${i}</span>${n}</button>`).join('')}</div></nav>`;
   document.getElementById('whoami').onclick = whoAmISheet;
   const fab = document.getElementById('fab');
   if (fab) fab.onclick = () => {
@@ -833,7 +833,7 @@ function whoAmISheet() {
   const d = T();
   openSheet(`${sheetHead('你是谁？')}
     <p class="muted small" style="margin-top:-6px">选一下，记账时默认是你付的钱，也方便大家看到是谁记的。只保存在这台手机上。</p>
-    <div class="chips" id="who-list">${d.members.map((m) => `<button class="chip ${m.id === S.me ? 'on' : ''}" data-id="${m.id}">${esc(m.name)}${m.hasPin ? ' ' + ic('lock') : ''}</button>`).join('')}</div>
+    <div class="chips" id="who-list">${d.members.map((m) => `<button class="chip ${m.id === S.me ? 'on' : ''}" data-id="${m.id}">${esc(m.name)}${m.hasPin ? ' 🔒' : ''}</button>`).join('')}</div>
     ${editable() ? `<div class="field" style="margin-top:16px"><label>名单里没有我</label>
       <div class="row2"><input class="input" id="who-new" maxlength="20" placeholder="输入你的名字"><button class="btn primary" id="who-add" style="flex:none">加入</button></div></div>` : ''}
     <button class="btn ghost block" id="who-skip" style="margin-top:6px">先随便看看</button>`, (el) => {
@@ -929,7 +929,7 @@ async function setPin() {
 function renderBills(body) {
   const d = T();
   if (!d.expenses.length) {
-    body.innerHTML = `<div class="empty"><div class="e">${ic('receipt')}</div>还没有账目<br><span class="small">谁付了钱，就点下面的「＋ 记一笔」</span></div>`;
+    body.innerHTML = `<div class="empty"><div class="e">🧾</div>还没有账目<br><span class="small">谁付了钱，就点下面的「＋ 记一笔」</span></div>`;
     return;
   }
   // 账多了（≥6 笔）才显示筛选。第一行按人：全部 / 我参与的 / 我付的 / 某某付的；第二行按大类（只列出用到的）
@@ -961,7 +961,7 @@ function renderBills(body) {
     if (!S.openDays) S.openDays = new Set([[...groups.keys()][0]]);
     if (S.flashExp) { const fe = d.expenses.find((e) => e.id === S.flashExp); if (fe) S.openDays.add(fe.day); }
     const allOpen = [...groups.keys()].every((k) => S.openDays.has(k));
-    html += `<div class="fold-all"><button class="link-btn" data-jump>${ic('calendar')} 跳到某天</button><button class="link-btn" data-foldall="${allOpen ? 0 : 1}">${allOpen ? '全部收起' : '全部展开'}</button></div>`;
+    html += `<div class="fold-all"><button class="link-btn" data-jump>📅 跳到某天</button><button class="link-btn" data-foldall="${allOpen ? 0 : 1}">${allOpen ? '全部收起' : '全部展开'}</button></div>`;
   }
   const jump = groups.size > 1;
   for (const [day, list] of groups) {
@@ -981,8 +981,8 @@ function renderBills(body) {
       <span class="num">${money(sum)}</span>${fold ? `<button class="dh-fold" data-day="${day}">收起</button>` : ''}</div>${lst}`;
     for (const e of list) {
       const mineShare = S.me ? e.shares.find((s) => s.memberId === S.me) : null;
-      const sub = `${e.currency !== BASE ? `<b class="cur-tag">${esc(curMoney(e.currency, e.origCents))}</b> · ` : ''}${esc(nameOf(e.payerId))} 付 · ${e.shares.length === d.members.length ? '全员' : e.shares.length + ' 人'}分${e.images.length ? ` · ${ic('camera')}${e.images.length}` : ''}${e.note ? ' · ' + ic('notebook-pen') : ''}`;
-      html += `<button class="item" data-exp="${e.id}"><span class="cat">${CAT[e.category]?.icon || ic('package')}</span>
+      const sub = `${e.currency !== BASE ? `<b class="cur-tag">${esc(curMoney(e.currency, e.origCents))}</b> · ` : ''}${esc(nameOf(e.payerId))} 付 · ${e.shares.length === d.members.length ? '全员' : e.shares.length + ' 人'}分${e.images.length ? ` · 📷${e.images.length}` : ''}${e.note ? ' · 📝' : ''}`;
+      html += `<button class="item" data-exp="${e.id}"><span class="cat">${CAT[e.category]?.icon || '📦'}</span>
         <span class="main"><span class="t">${esc(e.title || CAT[e.category]?.name || '其他')}</span><span class="s">${sub}</span></span>
         <span class="amt"><b class="num">${money(e.cents)}</b>${mineShare ? `<span class="num">我 ${money(mineShare.cents)}</span>` : S.me ? '<span>我不参与</span>' : ''}</span></button>`;
     }
@@ -1335,7 +1335,7 @@ function parseCents(v, allowZero = false) {
 // ---------- 结算 ----------
 function renderSettle(body) {
   const d = T();
-  if (!d.expenses.length) { body.innerHTML = `<div class="empty"><div class="e">${ic('hand-coins')}</div>还没有账目，记了账之后这里会算出谁该转给谁</div>`; return; }
+  if (!d.expenses.length) { body.innerHTML = `<div class="empty"><div class="e">💸</div>还没有账目，记了账之后这里会算出谁该转给谁</div>`; return; }
   let html = '';
   if (d.transfers.length) {
     html += `<div class="card" style="padding:16px 0 4px"><h2 style="padding:0 16px">还需要转账<span class="sp"></span><small>最少 ${d.transfers.length} 笔就能结清</small></h2>
@@ -1346,9 +1346,9 @@ function renderSettle(body) {
         return `<div class="xfer ${mine ? 'me' : ''}" data-ft="${x.fromId}-${x.toId}"><div class="who" data-remind="${i}" role="button" tabindex="0" title="复制提醒文字"><b>${esc(nameOf(x.fromId))}</b><span class="arrow">→</span><b>${esc(nameOf(x.toId))}</b><div class="amt num">${money(x.cents)}</div></div>
           <div class="acts"><button class="btn small" data-remind="${i}">催款</button>${hasCode ? `<button class="btn small" data-code="${x.toId}">收款码</button>` : ''}${editable() && (canManage() || S.me === x.fromId || S.me === x.toId) ? `<button class="btn small primary" data-paid="${i}">已转</button>` : ''}</div></div>`;
       }).join('')}
-      <div style="padding:10px 16px 12px"><button class="btn block" id="remind-all">${ic('copy')} 复制催款消息（发到群里）</button></div></div>`;
+      <div style="padding:10px 16px 12px"><button class="btn block" id="remind-all">📋 复制催款消息（发到群里）</button></div></div>`;
   } else {
-    html += `<div class="card done-big"><div class="e">${ic('party-popper')}</div><b>已全部结清</b><span class="muted small">没有人欠钱了</span>
+    html += `<div class="card done-big"><div class="e">🎉</div><b>已全部结清</b><span class="muted small">没有人欠钱了</span>
       ${editable() ? '<div style="margin-top:12px"><button class="btn primary" id="lock">锁定账单</button></div>' : ''}</div>`;
   }
   // 每人
@@ -1363,7 +1363,7 @@ function renderSettle(body) {
     html += `<div class="card"><h2>已转账</h2>${d.payments.slice().reverse().map((p) => `<div class="kv" data-pay="${p.id}"><span>✓ ${esc(nameOf(p.fromId))} → ${esc(nameOf(p.toId))} <span class="faint tiny">${fmtTime(p.createdAt)}</span></span>
       <span class="num">${money(p.cents)}${editable() && canOwn(p.createdBy) ? ` <button class="btn ghost small" data-undo="${p.id}">撤销</button>` : ''}</span></div>`).join('')}</div>`;
   }
-  html += `<div class="btns" style="margin-top:4px"><button class="btn" id="poster">${ic('image')} 生成结算长图</button>${editable() && d.transfers.length ? '<button class="btn" id="lock">' + ic('lock') + ' 锁定账单</button>' : ''}</div>`;
+  html += `<div class="btns" style="margin-top:4px"><button class="btn" id="poster">🖼️ 生成结算长图</button>${editable() && d.transfers.length ? '<button class="btn" id="lock">🔒 锁定账单</button>' : ''}</div>`;
   body.innerHTML = html;
   body.querySelectorAll('[data-code]').forEach((b) => b.onclick = () => showCodes(Number(b.dataset.code)));
   body.querySelectorAll('[data-paid]').forEach((b) => b.onclick = () => paidSheet(d.transfers[Number(b.dataset.paid)]));
@@ -1412,7 +1412,7 @@ function paidSheet(x) {
         await refresh();
         flash(`[data-pay="${pr.id}"]`);
         if (!T().transfers.length && editable()) {
-          if (await confirmSheet('全部结清了', '要现在锁定账单吗？锁定后所有人都不能再修改，需要改时管理员可以解锁。', '锁定')) lockTrip(true);
+          if (await confirmSheet('全部结清了 🎉', '要现在锁定账单吗？锁定后所有人都不能再修改，需要改时管理员可以解锁。', '锁定')) lockTrip(true);
         }
       } catch (e) { el.querySelector('.err').textContent = e.message; }
     };
@@ -1468,7 +1468,7 @@ function drawPoster() {
   const total = d.expenses.reduce((a, e) => a + e.cents, 0);
   const rows = d.balances.filter((b) => member(b.memberId));
   // 长图里按大类（最多 6 个），不会太长
-  const cats = groupCats(d.expenses.map((e) => ({ key: e.category, cents: e.cents }))).map((x) => ({ icon: x.g.emoji, name: x.g.name, cents: x.cents }));
+  const cats = groupCats(d.expenses.map((e) => ({ key: e.category, cents: e.cents }))).map((x) => ({ icon: x.g.icon, name: x.g.name, cents: x.cents }));
   const usedCurs = [...new Set(d.expenses.map((e) => e.currency))].filter((c) => c !== BASE && d.rates[c]);
   const rateLine = usedCurs.length ? '汇率：' + usedCurs.map((c) => `1 ${CUR[c].name}=${fmtRate(d.rates[c].rate)}`).join('，') : '';
   // 先算高度
@@ -1618,7 +1618,7 @@ function bindBars(root) {
 
 function renderStats(body) {
   const d = T();
-  if (!d.expenses.length) { body.innerHTML = `<div class="empty"><div class="e">${ic('chart-column')}</div>记了账之后这里会有统计</div>`; return; }
+  if (!d.expenses.length) { body.innerHTML = `<div class="empty"><div class="e">📊</div>记了账之后这里会有统计</div>`; return; }
   const total = d.expenses.reduce((a, e) => a + e.cents, 0);
   const days = [...new Set(d.expenses.map((e) => e.day))].sort();
   const first = days[0], last = days[days.length - 1];
@@ -1666,7 +1666,7 @@ function renderStats(body) {
 
   // 谁垫钱最多
   const payer = rows.slice().sort((a, b) => b.paid - a.paid)[0];
-  if (payer && payer.paid > 0) html += `<p class="muted small" style="text-align:center">本次垫钱最多的是 <b>${esc(nameOf(payer.memberId))}</b>，替大家先付了 ${money(payer.paid)}</p>`;
+  if (payer && payer.paid > 0) html += `<p class="muted small" style="text-align:center">💪 本次垫钱最多的是 <b>${esc(nameOf(payer.memberId))}</b>，替大家先付了 ${money(payer.paid)}</p>`;
   body.innerHTML = html;
   body.querySelectorAll('[data-exp]').forEach((b) => b.onclick = () => expenseDetail(Number(b.dataset.exp)));
   bindBars(body);
@@ -1678,12 +1678,12 @@ function renderPeople(body) {
   const ed = editable();
   let html = '';
   // 我是管理员但还没设密码：提醒（不设密码，别人就能冒充管理员）
-  if (S.me && t.adminId === S.me && !member(S.me)?.hasPin) html += `<div class="banner warn">${ic('crown')}<span class="sp">你是这次的管理员。设个密码后管理员权限才生效，也防止别人冒充你。</span><button class="btn small" id="pm-setpin">设密码</button></div>`;
-  if (!t.adminId && S.admin) html += `<div class="banner lock">${ic('crown')}<span class="sp">这次游玩还没有管理员，点成员可以指定一个（网站管理员一直都有全部权限）</span></div>`;
+  if (S.me && t.adminId === S.me && !member(S.me)?.hasPin) html += `<div class="banner warn">👑<span class="sp">你是这次的管理员。设个密码后管理员权限才生效，也防止别人冒充你。</span><button class="btn small" id="pm-setpin">设密码</button></div>`;
+  if (!t.adminId && S.admin) html += `<div class="banner lock">👑<span class="sp">这次游玩还没有管理员，点成员可以指定一个（网站管理员一直都有全部权限）</span></div>`;
   html += `<div class="list">${d.members.map((m) => {
     const codes = [m.codes.wechat && '微信', m.codes.alipay && '支付宝'].filter(Boolean);
     return `<div class="mem"><span class="avatar">${esc([...m.name][0])}</span>
-      <span class="main"><b>${esc(m.name)}</b>${m.id === S.me ? ' <span class="tag ink">我</span>' : ''}${m.id === t.adminId ? ' <span class="tag admin">' + ic('crown') + ' 管理员</span>' : ''}${m.hasPin ? ' <span class="faint small">' + ic('lock') + '</span>' : ''}${m.weight !== 1 ? ` <span class="tag">${m.weight} 份</span>` : ''}
+      <span class="main"><b>${esc(m.name)}</b>${m.id === S.me ? ' <span class="tag ink">我</span>' : ''}${m.id === t.adminId ? ' <span class="tag admin">👑 管理员</span>' : ''}${m.hasPin ? ' <span class="faint small">🔒</span>' : ''}${m.weight !== 1 ? ` <span class="tag">${m.weight} 份</span>` : ''}
         <div class="s">${codes.length ? `收款码：${codes.join('、')}` : '还没有收款码'}</div></span>
       <button class="btn small" data-mem="${m.id}">${ed && (m.id === S.me || canManage()) ? '设置' : '查看'}</button></div>`;
   }).join('') || '<div class="empty small">还没有成员</div>'}</div>`;
@@ -1691,28 +1691,28 @@ function renderPeople(body) {
 
   html += `<div class="section-title"><span>这次游玩</span></div>
     <div class="list">
-      <button class="item" id="pm-share"><span class="cat">${ic('link')}</span><span class="main"><span class="t">分享链接</span><span class="s">发到群里，大家打开就能记账</span></span></button>
-      <a class="item" id="pm-export" href="/api/t/${esc(S.key)}/export" download><span class="cat">${ic('file-spreadsheet')}</span><span class="main"><span class="t">导出 Excel</span><span class="s">账目明细、每人汇总、转账记录</span></span></a>
-      <button class="item" id="pm-trash"><span class="cat">${ic('trash-2')}</span><span class="main"><span class="t">最近删除</span><span class="s">误删的账目和截图 30 天内可以恢复</span></span></button>
-      <button class="item" id="pm-log"><span class="cat">${ic('history')}</span><span class="main"><span class="t">操作记录</span><span class="s">谁在什么时候记了、改了、删了哪一笔，所有人都能看</span></span></button>
-      ${ed ? '<button class="item" id="pm-lock"><span class="cat">' + ic('lock') + '</span><span class="main"><span class="t">锁定账单</span><span class="s">结清后锁定，防止误改</span></span></button>' : ''}
+      <button class="item" id="pm-share"><span class="cat">🔗</span><span class="main"><span class="t">分享链接</span><span class="s">发到群里，大家打开就能记账</span></span></button>
+      <a class="item" id="pm-export" href="/api/t/${esc(S.key)}/export" download><span class="cat">📑</span><span class="main"><span class="t">导出 Excel</span><span class="s">账目明细、每人汇总、转账记录</span></span></a>
+      <button class="item" id="pm-trash"><span class="cat">🗑️</span><span class="main"><span class="t">最近删除</span><span class="s">误删的账目和截图 30 天内可以恢复</span></span></button>
+      <button class="item" id="pm-log"><span class="cat">🕘</span><span class="main"><span class="t">操作记录</span><span class="s">谁在什么时候记了、改了、删了哪一笔，所有人都能看</span></span></button>
+      ${ed ? '<button class="item" id="pm-lock"><span class="cat">🔒</span><span class="main"><span class="t">锁定账单</span><span class="s">结清后锁定，防止误改</span></span></button>' : ''}
     </div>
-    <details class="more-set"${S.moreOpen ? ' open' : ''}><summary><span>${ic('settings')} 更多设置</span><span class="faint small">${ed ? '名称日期、' : ''}结算币种${Object.keys(d.rates).length ? '、汇率' : ''}</span></summary>
+    <details class="more-set"${S.moreOpen ? ' open' : ''}><summary><span>⚙️ 更多设置</span><span class="faint small">${ed ? '名称日期、' : ''}结算币种${Object.keys(d.rates).length ? '、汇率' : ''}</span></summary>
       <div class="list">
-      <button class="item" id="pm-base"><span class="cat">${ic('coins')}</span><span class="main"><span class="t">结算币种：${BN()}</span><span class="s">${ed && canManage() ? (d.payments.length ? '已有转账记录，不能再换' : '分摊和转账都按它算，点击更换') : '分摊和转账都按它算' + (ed ? '（管理员可以更换）' : '')}</span></span></button>
-      ${ed ? `<button class="item" id="pm-edit"><span class="cat">${ic('pencil')}</span><span class="main"><span class="t">修改名称和日期</span><span class="s">${esc(t.name)} · ${range(t)}</span></span></button>` : ''}
-      ${Object.keys(d.rates).length ? Object.entries(d.rates).sort().map(([c, r]) => `<button class="item" data-rate="${c}"><span class="cat">${ic('arrow-left-right')}</span><span class="main"><span class="t">汇率：1 ${CUR[c]?.name || c} = ${fmtRate(r.rate)} ${BN()}</span><span class="s">${d.fx?.rates?.[c] ? `今日市场 ${fmtRate(d.fx.rates[c])}` : '本次游玩统一按这个汇率折算'}${ed ? ' · 点击修改' : ''}</span></span></button>`).join('') : ''}
+      <button class="item" id="pm-base"><span class="cat">🪙</span><span class="main"><span class="t">结算币种：${BN()}</span><span class="s">${ed && canManage() ? (d.payments.length ? '已有转账记录，不能再换' : '分摊和转账都按它算，点击更换') : '分摊和转账都按它算' + (ed ? '（管理员可以更换）' : '')}</span></span></button>
+      ${ed ? `<button class="item" id="pm-edit"><span class="cat">✏️</span><span class="main"><span class="t">修改名称和日期</span><span class="s">${esc(t.name)} · ${range(t)}</span></span></button>` : ''}
+      ${Object.keys(d.rates).length ? Object.entries(d.rates).sort().map(([c, r]) => `<button class="item" data-rate="${c}"><span class="cat">💱</span><span class="main"><span class="t">汇率：1 ${CUR[c]?.name || c} = ${fmtRate(r.rate)} ${BN()}</span><span class="s">${d.fx?.rates?.[c] ? `今日市场 ${fmtRate(d.fx.rates[c])}` : '本次游玩统一按这个汇率折算'}${ed ? ' · 点击修改' : ''}</span></span></button>`).join('') : ''}
       </div></details>
     ${t.note ? `<div class="section-title"><span>说明</span></div><div class="note-box">${esc(t.note)}</div>` : ''}`;
   if (!d.isAdmin && isTripAdminMe() && t.locked) {
     html += `<div class="section-title"><span>管理员</span></div><div class="list">
-      <button class="item" id="pa-unlock"><span class="cat">${ic('lock-open')}</span><span class="main"><span class="t">解锁账单</span><span class="s">解锁后大家可以继续修改</span></span></button></div>`;
+      <button class="item" id="pa-unlock"><span class="cat">🔓</span><span class="main"><span class="t">解锁账单</span><span class="s">解锁后大家可以继续修改</span></span></button></div>`;
   }
   if (d.isAdmin) {
     html += `<div class="section-title"><span>管理员</span></div><div class="list">
-      ${t.locked ? '<button class="item" id="pa-unlock"><span class="cat">' + ic('lock-open') + '</span><span class="main"><span class="t">解锁账单</span><span class="s">解锁后大家可以继续修改</span></span></button>' : ''}
-      <button class="item" id="pa-rekey"><span class="cat">${ic('refresh-cw')}</span><span class="main"><span class="t">重置分享链接</span><span class="s">旧链接立即失效，适合链接外泄时</span></span></button>
-      <button class="item" id="pa-del"><span class="cat">${ic('trash-2')}</span><span class="main"><span class="t" style="color:var(--danger)">删除这次游玩</span><span class="s">先放进回收站，30 天内可以恢复</span></span></button></div>`;
+      ${t.locked ? '<button class="item" id="pa-unlock"><span class="cat">🔓</span><span class="main"><span class="t">解锁账单</span><span class="s">解锁后大家可以继续修改</span></span></button>' : ''}
+      <button class="item" id="pa-rekey"><span class="cat">♻️</span><span class="main"><span class="t">重置分享链接</span><span class="s">旧链接立即失效，适合链接外泄时</span></span></button>
+      <button class="item" id="pa-del"><span class="cat">🗑️</span><span class="main"><span class="t" style="color:var(--danger)">删除这次游玩</span><span class="s">先放进回收站，30 天内可以恢复</span></span></button></div>`;
   }
   body.innerHTML = html;
   body.querySelectorAll('[data-mem]').forEach((b) => b.onclick = () => memberSheet(Number(b.dataset.mem)));
@@ -1848,13 +1848,13 @@ function memberSheet(id) {
     </div>
     <div class="card">${codeRow('wechat', '微信')}${codeRow('alipay', '支付宝')}
       <p class="faint tiny" style="margin:8px 0 0">收款码跟着人走，以后的游玩也能直接用${self || mgr ? '' : `；只有 ${esc(m.name)} 本人能上传`}</p></div>
-    ${isAdm ? `<div class="card admin-card"><div class="kv"><span>${ic('crown')} 这次游玩的管理员</span></div>
+    ${isAdm ? `<div class="card admin-card"><div class="kv"><span>👑 这次游玩的管理员</span></div>
       <p class="faint tiny" style="margin:6px 0 0">能改所有人的账、重置密码、解锁账单。用管理员身份做的修改，操作记录里会标出来，所有人都能看到。${self && !m.hasPin ? '<br><b style="color:var(--warn)">你还没设密码，管理员权限暂时不生效。</b>' : ''}</p></div>`
-      : mgr ? `<button class="btn ghost block" id="ms-admin" style="margin-bottom:12px">${ic('crown')} 把管理员交给 ${esc(m.name)}</button>` : ''}
-    ${self ? `<div class="card"><div class="kv" style="align-items:center"><span>${ic('lock')} 密码${m.hasPin ? '<span class="tag">已设置</span>' : ''}</span><span>
+      : mgr ? `<button class="btn ghost block" id="ms-admin" style="margin-bottom:12px">👑 把管理员交给 ${esc(m.name)}</button>` : ''}
+    ${self ? `<div class="card"><div class="kv" style="align-items:center"><span>🔒 密码${m.hasPin ? '<span class="tag">已设置</span>' : ''}</span><span>
         <button class="btn small" id="ms-pin">${m.hasPin ? '修改' : '设置'}</button>${m.hasPin ? '<button class="btn small danger" id="ms-unpin">取消</button>' : ''}</span></div>
         <p class="faint tiny" style="margin:8px 0 0">设了密码，别人就不能在他的手机上冒充你改账</p></div>`
-      : mgr && m.hasPin ? `<div class="card"><div class="kv" style="align-items:center"><span>${ic('lock')} ${esc(m.name)} 设了密码</span><button class="btn small danger" id="ms-reset">重置</button></div>
+      : mgr && m.hasPin ? `<div class="card"><div class="kv" style="align-items:center"><span>🔒 ${esc(m.name)} 设了密码</span><button class="btn small danger" id="ms-reset">重置</button></div>
         <p class="faint tiny" style="margin:8px 0 0">TA 忘了密码时用。重置后 TA 选「我是谁」就不用输密码了，可以再设新的</p></div>` : ''}
     ${ed && (self || mgr) ? `<div class="card"><div class="field" style="margin:0"><label>默认份数（带家属可以填 2；记账时可以单独改）</label>
       <div class="row2"><input class="input" id="ms-w" inputmode="decimal" value="${m.weight}"><button class="btn" id="ms-save" style="flex:none">保存</button></div></div></div>
@@ -1920,7 +1920,7 @@ async function trashSheet() {
   const ed = editable();
   openSheet(`${sheetHead('最近删除')}
     <p class="muted small" style="margin-top:-6px">删掉的账目和截图会在这里保留 ${r.days} 天，之后自动清除。${ed ? '' : '账单已锁定，解锁后才能恢复。'}</p>
-    <div class="list">${r.items.length ? r.items.map((i) => `<div class="mem"><span class="main">${i.kind === 'image' ? ic('image') + ' ' : ''}${esc(i.label)}
+    <div class="list">${r.items.length ? r.items.map((i) => `<div class="mem"><span class="main">${i.kind === 'image' ? '🖼️ ' : ''}${esc(i.label)}
       <div class="s">${esc(i.deletedBy || '未署名')} 删于 ${fmtTime(i.deletedAt)}</div></span>
       ${ed ? `<button class="btn small" data-restore="${i.id}">恢复</button>` : ''}</div>`).join('') : '<div class="empty small">没有删除过东西</div>'}</div>`, (el) => {
     el.querySelectorAll('[data-restore]').forEach((b) => b.onclick = async () => {
@@ -1938,13 +1938,13 @@ async function trashSheet() {
 }
 // 操作记录：按天分组，每条有图标、谁、做了什么、时间；修改前后对比；用管理员身份做的标出来
 const LOG_KIND = {
-  'expense.add': ['plus', 'good', 'bill'], 'expense.edit': ['pencil', 'accent', 'bill'], 'expense.remove': ['trash-2', 'danger', 'bill'], 'expense.restore': ['rotate-ccw', 'good', 'bill'],
-  'image.add': ['image', '', 'bill'], 'image.remove': ['image', 'danger', 'bill'], 'image.restore': ['rotate-ccw', 'good', 'bill'], 'image.note': ['notebook-pen', '', 'bill'],
-  'payment.add': ['hand-coins', 'good', 'pay'], 'payment.remove': ['undo-2', 'warn', 'pay'],
-  'member.add': ['user-plus', '', 'set'], 'member.edit': ['user', '', 'set'], 'member.remove': ['user-minus', 'danger', 'set'], 'member.pin': ['key-round', '', 'set'],
-  'paycode.set': ['credit-card', '', 'set'], 'paycode.remove': ['credit-card', 'danger', 'set'], 'rate.set': ['arrow-left-right', '', 'set'], 'rate.edit': ['arrow-left-right', 'accent', 'set'],
-  'trip.create': ['party-popper', 'good', 'set'], 'trip.edit': ['pencil', '', 'set'], 'trip.base': ['coins', 'accent', 'set'], 'trip.lock': ['lock', '', 'set'], 'trip.unlock': ['lock-open', 'warn', 'set'],
-  'trip.admin': ['crown', 'warn', 'set'], 'trip.rekey': ['link', 'warn', 'set'], 'trip.delete': ['trash-2', 'danger', 'set'], 'trip.restore': ['rotate-ccw', 'good', 'set'],
+  'expense.add': ['➕', 'good', 'bill'], 'expense.edit': ['✏️', 'accent', 'bill'], 'expense.remove': ['🗑️', 'danger', 'bill'], 'expense.restore': ['♻️', 'good', 'bill'],
+  'image.add': ['🖼️', '', 'bill'], 'image.remove': ['🖼️', 'danger', 'bill'], 'image.restore': ['♻️', 'good', 'bill'], 'image.note': ['📝', '', 'bill'],
+  'payment.add': ['💸', 'good', 'pay'], 'payment.remove': ['↩️', 'warn', 'pay'],
+  'member.add': ['👤', '', 'set'], 'member.edit': ['👤', '', 'set'], 'member.remove': ['👤', 'danger', 'set'], 'member.pin': ['🔑', '', 'set'],
+  'paycode.set': ['💳', '', 'set'], 'paycode.remove': ['💳', 'danger', 'set'], 'rate.set': ['💱', '', 'set'], 'rate.edit': ['💱', 'accent', 'set'],
+  'trip.create': ['🎉', 'good', 'set'], 'trip.edit': ['✏️', '', 'set'], 'trip.base': ['🪙', 'accent', 'set'], 'trip.lock': ['🔒', '', 'set'], 'trip.unlock': ['🔓', 'warn', 'set'],
+  'trip.admin': ['👑', 'warn', 'set'], 'trip.rekey': ['🔗', 'warn', 'set'], 'trip.delete': ['🗑️', 'danger', 'set'], 'trip.restore': ['♻️', 'good', 'set'],
 };
 const isAdminAct = (i) => /（管理员）$/.test(i.actor) || i.actor === '管理员' || i.action === 'trip.admin' || /^重置了/.test(i.detail);
 // 把服务器写的账目描述「11/20 烤鱼 ¥360（zz乙 付，3 人分）」拆成字段
@@ -1963,7 +1963,7 @@ function logTime(at) {
   return d.toTimeString().slice(0, 5);
 }
 function logItemHtml(i) {
-  const [icon, tone] = LOG_KIND[i.action] || ['history', ''];
+  const [icon, tone] = LOG_KIND[i.action] || ['•', ''];
   const adm = /（管理员）$/.test(i.actor), who = i.actor.replace(/（管理员）$/, '');
   // 内容本身以名字开头（如「张三 设置了密码」）时去掉，避免名字出现两次
   const det = i.detail.startsWith(who + ' ') ? i.detail.slice(who.length + 1) : i.detail;
@@ -1989,14 +1989,14 @@ function logItemHtml(i) {
       + (m[3] ? `<div class="lg-people">${m[3].split('、').map((n) => `<span>${avatarHtml(n)}${esc(n)}</span>`).join('')}</div>` : '');
   } else if (i.action === 'trip.admin' && (m = /交给了 (.+)$/.exec(det))) {
     verb = '把管理员交给了';
-    body = `<div class="lg-people"><span class="adm">${avatarHtml(m[1])}${esc(m[1])} ${ic('crown')}</span></div>`;
+    body = `<div class="lg-people"><span class="adm">${avatarHtml(m[1])}${esc(m[1])} 👑</span></div>`;
   } else if ((m = /^给「(.+) (\S+)」加了一张图$/.exec(det)) || (m = /^删除了「(.+) (\S+)」的一张图$/.exec(det))) {
     verb = i.action === 'image.remove' ? '删了一张图' : '加了一张图';
-    body = `<div class="lg-obj">${ic('receipt')} ${esc(m[1])} <b class="num">${esc(m[2])}</b></div>`;
+    body = `<div class="lg-obj">🧾 ${esc(m[1])} <b class="num">${esc(m[2])}</b></div>`;
   }
   return `<div class="lg-item" data-cat="${LOG_KIND[i.action]?.[2] || 'set'}"${adm || isAdminAct(i) ? ' data-adm="1"' : ''}>
-    <span class="lg-ic ${tone}">${ic(icon)}</span>
-    <div class="lg-main"><div class="lg-t"><b>${esc(who)}</b>${adm ? '<span class="tag admin">' + ic('crown') + ' 管理员身份</span>' : ''}<span class="lg-v">${esc(verb)}</span></div><span class="lg-time">${logTime(i.at)}</span>${body}</div></div>`;
+    <span class="lg-ic ${tone}">${icon}</span>
+    <div class="lg-main"><div class="lg-t"><b>${esc(who)}</b>${adm ? '<span class="tag admin">👑 管理员身份</span>' : ''}<span class="lg-v">${esc(verb)}</span></div><span class="lg-time">${logTime(i.at)}</span>${body}</div></div>`;
 }
 async function logSheet() {
   // 一次只取 40 条（画太多条手机会卡），滑到底自动取下一批
@@ -2033,7 +2033,7 @@ async function logSheet() {
     } catch (e) { el.querySelector('#log-body').innerHTML = `<p class="neg">${esc(e.message)}</p>`; }
     finally { loading = false; }
   };
-  const chips = [['all', '全部'], ['bill', '账目'], ['pay', '转账'], ['set', '成员和设置'], ['adm', ic('crown') + ' 管理员操作']];
+  const chips = [['all', '全部'], ['bill', '账目'], ['pay', '转账'], ['set', '成员和设置'], ['adm', '👑 管理员操作']];
   openSheet(`${sheetHead('操作记录')}
     <p class="muted small" style="margin-top:-6px">所有人都能看到。谁记的、谁改的、用管理员身份改了什么，都在这里。</p>
     <div class="filter-row" id="log-f">${chips.map(([k, n]) => `<button class="chip small-chip ${k === cat ? 'on' : ''}" data-lf="${k}">${n}</button>`).join('')}</div>
